@@ -2,7 +2,8 @@ name: Ramone witness
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    # Offset from the :00 and :05 marks, where GitHub delays and drops the most runs.
+    - cron: "3-58/5 * * * *"
   workflow_dispatch:
 
 # One run at a time so the state branch never sees two writers.
