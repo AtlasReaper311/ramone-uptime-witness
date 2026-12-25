@@ -39,10 +39,15 @@ The same run can also watch Specular Forge, the standby Home Assistant box, thro
 - A power cut or home internet outage takes down Ramone and Forge together. That gives one Ramone alert and one Discord-only Forge message, not a pile of texts.
 - State is `state/forge.json` on the `state` branch.
 
+## Outside timer (Cloudflare Worker)
+
+GitHub's own schedule was far too sparse on this repo (4 runs in 22 hours). `timer/` holds a tiny Worker that starts the workflow every 5 minutes through the GitHub API. It does no checking. Deploy it from the `timer` folder with `wrangler deploy`, then set the secrets with `wrangler secret put GITHUB_TOKEN` and, optionally, `NOTIFY_URL` and `NOTIFY_TOKEN`. The token is a fine-grained GitHub token limited to this repository with Actions read and write. If GitHub refuses the start, for example after the token expires, the Worker posts a warning to atlas-notify.
+
 ## Tests
 
 ```
 python3 -m unittest discover -s tests -v
+node --test timer/worker.test.mjs
 ```
 
 No network needed.
