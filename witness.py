@@ -87,6 +87,20 @@ def check_forge(forge_url, attempts=CHECK_ATTEMPTS, delay=CHECK_RETRY_DELAY_SECO
     return False
 
 
+def forced_down(path, now):
+    """Alarm drill. A `drill.json` file on main with a future
+    `force_down_until` time makes the Ramone check read as down, so the real
+    alert and recovery path can be proven without touching any address or
+    secret. No file, an old time or a bad file all mean no drill. It affects
+    the Ramone check only."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            until = parse_time(json.load(fh)["force_down_until"])
+        return until is not None and until > now
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
 def quiet_window_active(quiet_status_url, now=None):
     """True only when the public infra status says a planned quiet window is
     still running. Any failure to read it is False, so a broken status page
@@ -239,8 +253,12 @@ def main():
     state_path = os.environ.get("STATE_FILE", "state/state.json")
 
     state = load_state(state_path)
-    is_up = check_ramone(status_url)
     now = now_utc()
+    if forced_down(os.environ.get("DRILL_FILE", "drill.json"), now):
+        print("drill: Ramone check forced down")
+        is_up = False
+    else:
+        is_up = check_ramone(status_url)
     new_state = step(
         state,
         is_up,

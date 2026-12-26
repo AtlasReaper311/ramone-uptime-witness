@@ -43,6 +43,10 @@ The same run can also watch Specular Forge, the standby Home Assistant box, thro
 
 GitHub's own schedule ran only 4 times in 22 hours on this repo, so a free cron-job.org job starts this workflow every 5 minutes with a POST to the workflow dispatch endpoint. It uses a fine-grained GitHub token limited to this repository with Actions read and write. The token lives only in that job's settings. The GitHub schedule stays in the workflow as a backup, and the concurrency group stops two runs overlapping.
 
+## Alarm drill
+
+To prove the real alert and recovery path, commit a `drill.json` containing `{"force_down_until": "<UTC time>"}`. Until that time the Ramone check reads as down, so one alert and one recovery message are sent. No address or secret is touched. Delete the file afterwards. Forge is not affected.
+
 ## Tests
 
 ```
