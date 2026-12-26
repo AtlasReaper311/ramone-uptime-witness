@@ -254,5 +254,27 @@ class QuietUnset(unittest.TestCase):
             self.assertFalse(w.quiet_window_active(""))
 
 
+
+class Drill(unittest.TestCase):
+    def write(self, d, body):
+        path = os.path.join(d, "drill.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(body)
+        return path
+
+    def test_future_time_forces_down(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = self.write(d, json.dumps({"force_down_until": (NOW + timedelta(minutes=5)).isoformat()}))
+            self.assertTrue(w.forced_down(path, NOW))
+
+    def test_past_missing_or_bad_file_means_no_drill(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertFalse(w.forced_down(os.path.join(d, "none.json"), NOW))
+            self.assertFalse(w.forced_down(self.write(d, json.dumps({"force_down_until": ago(1)})), NOW))
+            self.assertFalse(w.forced_down(self.write(d, "not json"), NOW))
+            self.assertFalse(w.forced_down(self.write(d, json.dumps({"force_down_until": "2099-01-01T00:00:00"})), NOW))
+            self.assertFalse(w.forced_down(self.write(d, json.dumps({})), NOW))
+
+
 if __name__ == "__main__":
     unittest.main()
